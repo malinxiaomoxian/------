@@ -1,4 +1,4 @@
-"""题库服务：查询、修改题干、删除（维度不可改、不可新增）。"""
+"""题库服务：查询、修改题干、删除（维度不可改）；AI 出题批量新增。"""
 from __future__ import annotations
 
 from config import DIMENSIONS
@@ -78,5 +78,34 @@ def questions_by_dimension() -> dict[str, list[Question]]:
         for q in session.query(Question).order_by(Question.question_id.asc()).all():
             result.setdefault(q.dimension, []).append(q)
         return result
+    finally:
+        session.close()
+
+
+def create_questions(dimension: str, stems: list[str]) -> int:
+    """AI 出题批量入库。跳过空题干与同维度完全相同的题干，返回实际新增数。"""
+    if dimension not in DIMENSIONS:
+        return 0
+    session = get_session()
+    try:
+        existing = {
+            stem
+            for (stem,) in session.query(Question.stem)
+            .filter(Question.dimension == dimension)
+            .all()
+        }
+        added = 0
+        for stem in stems:
+            stem = _clean(stem)
+            if not stem or stem in existing:
+                continue
+            session.add(Question(dimension=dimension, stem=stem))
+            existing.add(stem)
+            added += 1
+        session.commit()
+        return added
+    except Exception:
+        session.rollback()
+        return 0
     finally:
         session.close()

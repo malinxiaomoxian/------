@@ -24,3 +24,24 @@ def build_user_prompt(category_name: str, scores: dict[str, float]) -> str:
         lines.append(f"- {dim}：{score}")
     lines.append("请按要求给出 3-5 条建议。")
     return "\n".join(lines)
+
+
+AI_QUESTION_SYSTEM_PROMPT = """你是一名心理测评问卷编制助手。根据管理员给出的测评维度与出题要求，编写适合 1-5 分李克特自评的题目。
+
+你必须严格遵守以下规则：
+1. 只输出一个 JSON 对象，格式为 {"questions": ["题目1", "题目2"]}，不要输出任何其他文字或代码块标记。
+2. 每道题目必须是第一人称陈述句，以"我"开头，语句通顺自然，适合 1-5 分自评（1=完全不符合，5=非常符合）。
+3. 题目必须紧扣给定维度与出题要求，内容温和、中性，不评判、不贴标签。
+4. 不得涉及疾病诊断、药物或医疗建议。
+5. 各题目之间避免重复或高度雷同。
+"""
+
+
+def build_question_prompt(dimension: str, description: str, count: int) -> str:
+    """构造 AI 出题的用户消息。"""
+    lines = [
+        f"测评维度：{dimension}",
+        f"出题要求：{description}",
+        f"请生成 {count} 道题。",
+    ]
+    return "\n".join(lines)
