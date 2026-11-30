@@ -1,0 +1,8 @@
+streamlit>=1.36
+SQLAlchemy>=2.0
+bcrypt>=4.1
+plotly>=5.20
+openai>=1.30
+python-dotenv>=1.0
+# 生产环境使用 PostgreSQL 时取消下一行注释
+# psycopg[binary]>=3.1
